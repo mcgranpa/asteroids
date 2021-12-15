@@ -1,0 +1,21 @@
+[remap]
+
+importer="wav"
+type="AudioStreamSample"
+path="res://.import/crack_2.wav-c035e9e74bc6b3e68e079a94359ce7f6.sample"
+
+[deps]
+
+source_file="res://Audio/crack_2.wav"
+dest_files=[ "res://.import/crack_2.wav-c035e9e74bc6b3e68e079a94359ce7f6.sample" ]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop=false
+compress/mode=0

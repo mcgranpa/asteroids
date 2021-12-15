@@ -1,0 +1,93 @@
+[gd_scene load_steps=7 format=2]
+
+[ext_resource path="res://Audio/player_laser.wav" type="AudioStream" id=1]
+[ext_resource path="res://Elements/Player.gd" type="Script" id=2]
+[ext_resource path="res://Audio/engine.wav" type="AudioStream" id=3]
+[ext_resource path="res://Elements/Player_Bullet.tscn" type="PackedScene" id=4]
+
+[sub_resource type="Animation" id=1]
+resource_name = "Idle"
+tracks/0/type = "value"
+tracks/0/path = NodePath("Thrust:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PoolRealArray( 0 ),
+"transitions": PoolRealArray( 1 ),
+"update": 1,
+"values": [ false ]
+}
+
+[sub_resource type="Animation" id=2]
+length = 0.2
+loop = true
+tracks/0/type = "value"
+tracks/0/path = NodePath("Thrust:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PoolRealArray( 0, 0.1 ),
+"transitions": PoolRealArray( 1, 1 ),
+"update": 1,
+"values": [ true, false ]
+}
+
+[node name="Player" type="KinematicBody2D"]
+collision_layer = 0
+script = ExtResource( 2 )
+speed = 25
+rotation_speed = 8.0
+friction = 0.02
+shot_speed = 1000
+shot_cooldown = 0.214
+player_bullet = ExtResource( 4 )
+
+[node name="Line" type="Line2D" parent="."]
+points = PoolVector2Array( -32, -16, -24, -14, -24, 14, -24, -14, 32, 0, -32, 16 )
+width = 1.0
+begin_cap_mode = 1
+end_cap_mode = 1
+antialiased = true
+
+[node name="Thrust" type="Line2D" parent="."]
+visible = false
+position = Vector2( -18, 0 )
+points = PoolVector2Array( -11, -10, -29, 0, -11, 10 )
+width = 1.0
+joint_mode = 2
+antialiased = true
+
+[node name="Collider" type="CollisionPolygon2D" parent="."]
+polygon = PoolVector2Array( 32, 0, -32, 16, -32, -16 )
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 28
+
+[node name="Collider" type="CollisionPolygon2D" parent="Area2D"]
+polygon = PoolVector2Array( 32, 0, -32, 16, -32, -16 )
+
+[node name="ThrustAnimation" type="AnimationPlayer" parent="."]
+playback_speed = 3.0
+anims/Idle = SubResource( 1 )
+anims/Thrust = SubResource( 2 )
+
+[node name="ThrustSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource( 3 )
+volume_db = 9.551
+autoplay = true
+stream_paused = true
+
+[node name="ShootSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource( 1 )
+volume_db = 3.246
+
+[node name="Shot_Timer" type="Timer" parent="."]
+wait_time = 0.1
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_Area2D_body_entered"]
+[connection signal="timeout" from="Shot_Timer" to="." method="_on_Shot_Timer_timeout"]
