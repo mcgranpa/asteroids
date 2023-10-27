@@ -1,13 +1,14 @@
 [remap]
 
 importer="wav"
-type="AudioStreamSample"
-path="res://.import/crack_0.wav-86b8ba29153bed38b0e19be3f806471a.sample"
+type="AudioStreamWAV"
+uid="uid://mf1wd7rb72hb"
+path="res://.godot/imported/crack_0.wav-86b8ba29153bed38b0e19be3f806471a.sample"
 
 [deps]
 
 source_file="res://Audio/crack_0.wav"
-dest_files=[ "res://.import/crack_0.wav-86b8ba29153bed38b0e19be3f806471a.sample" ]
+dest_files=["res://.godot/imported/crack_0.wav-86b8ba29153bed38b0e19be3f806471a.sample"]
 
 [params]
 
@@ -17,5 +18,7 @@ force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false
 edit/normalize=false
-edit/loop=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
 compress/mode=0

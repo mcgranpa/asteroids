@@ -1,8 +1,5 @@
 extends Node2D
 
-export(Array, Resource) var boom_sounds
-
-
 func _ready():
 	$Particles.color = Global.line_color
 	$Particles.emitting = true

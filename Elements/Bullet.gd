@@ -1,15 +1,15 @@
 extends RigidBody2D
 
-export var spin_speed := Vector2(10, 20)
+@export var spin_speed := Vector2(10, 20)
 
 
 func _ready():
 	$Line.width = Global.asteroid_line_weight
 	$Line.default_color = Global.line_color
-	if rand_range(0, 1) < 0.5:
-		angular_velocity = rand_range(spin_speed.x, spin_speed.y)
+	if randf_range(0, 1) < 0.5:
+		angular_velocity = randf_range(spin_speed.x, spin_speed.y)
 	else:
-		angular_velocity = -rand_range(spin_speed.x, spin_speed.y)
+		angular_velocity = -randf_range(spin_speed.x, spin_speed.y)
 
 
 func _physics_process(_delta):

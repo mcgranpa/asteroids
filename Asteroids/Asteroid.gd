@@ -2,7 +2,7 @@ extends RigidBody2D
 class_name Asteroid
 
 enum {SMALL, MEDIUM, LARGE}
-export var size := LARGE
+@export var size := LARGE
 
 signal broke
 
@@ -14,12 +14,12 @@ func _ready():
 
 func set_velocity(base_vel: Vector2):
 	var multiplier
-	var direction := Vector2(rand_range(-1, 1), rand_range(-1, 1))
+	var direction := Vector2(randf_range(-1, 1), randf_range(-1, 1))
 	
 	if base_vel == Vector2.ZERO:
-		multiplier = rand_range(Global.base_speed.x, Global.base_speed.y)
+		multiplier = randf_range(Global.base_speed.x, Global.base_speed.y)
 	else:
-		multiplier = rand_range(Global.split_speed.x, Global.split_speed.y)
+		multiplier = randf_range(Global.split_speed.x, Global.split_speed.y)
 	
 	linear_velocity = base_vel + (direction.normalized() * Global.speed_factor * multiplier)
 

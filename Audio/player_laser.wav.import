@@ -1,13 +1,14 @@
 [remap]
 
 importer="wav"
-type="AudioStreamSample"
-path="res://.import/player_laser.wav-2d259cca6eb6db787031e78660a8f689.sample"
+type="AudioStreamWAV"
+uid="uid://c0ahfu43glmiy"
+path="res://.godot/imported/player_laser.wav-2d259cca6eb6db787031e78660a8f689.sample"
 
 [deps]
 
 source_file="res://Audio/player_laser.wav"
-dest_files=[ "res://.import/player_laser.wav-2d259cca6eb6db787031e78660a8f689.sample" ]
+dest_files=["res://.godot/imported/player_laser.wav-2d259cca6eb6db787031e78660a8f689.sample"]
 
 [params]
 
@@ -17,5 +18,7 @@ force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false
 edit/normalize=false
-edit/loop=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
 compress/mode=0

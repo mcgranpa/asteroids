@@ -1,13 +1,13 @@
 extends CanvasLayer
 
-export var new_asteroids_per_level = 1
+@export var new_asteroids_per_level = 1
 
-export(Array, Resource) var asteroids_large
-export(Array, Resource) var asteroids_medium
-export(Array, Resource) var asteroids_small
-onready var player := preload("res://Elements/Player.tscn")
-onready var explosion := preload("res://Elements/Explosion.tscn")
-onready var player_explosion := preload("res://Elements/Player_Explosion.tscn")
+@export var asteroids_large := [] # (Array, Resource)
+@export var asteroids_medium := [] # (Array, Resource)
+@export var asteroids_small := [] # (Array, Resource)
+@onready var player := preload("res://Elements/Player.tscn")
+@onready var explosion := preload("res://Elements/Explosion.tscn")
+@onready var player_explosion := preload("res://Elements/Player_Explosion.tscn")
 
 var respawning := true
 var level_ending := true
@@ -31,9 +31,9 @@ func reset_game():
 
 
 func spawn_player():
-	var p := player.instance()
+	var p := player.instantiate()
 	p.global_position = Global.game_window_size / 2
-	var _d = p.connect("died", self, "_on_Player_died")
+	var _d = p.connect("died", Callable(self, "_on_Player_died"))
 	add_child(p)
 	p.owner = self
 	respawning = false
@@ -50,23 +50,23 @@ func create_asteroid(size, location: Vector2, velocity: Vector2):
 	
 	var asteroid: Asteroid
 	if size == Asteroid.LARGE:
-		asteroid = asteroids_large[randi() % asteroids_large.size()].instance()
+		asteroid = asteroids_large[randi() % asteroids_large.size()].instantiate()
 	elif size == Asteroid.MEDIUM:
-		asteroid = asteroids_medium[randi() % asteroids_medium.size()].instance()
+		asteroid = asteroids_medium[randi() % asteroids_medium.size()].instantiate()
 	elif size == Asteroid.SMALL:
-		asteroid = asteroids_small[randi() % asteroids_small.size()].instance()
+		asteroid = asteroids_small[randi() % asteroids_small.size()].instantiate()
 	
 	$Asteroids.add_child(asteroid)
 	asteroid.set_velocity(velocity)
 	asteroid.global_position = location
-	var _d = asteroid.connect("broke", self, "_on_Asteroid_broke")
+	var _d = asteroid.connect("broke", Callable(self, "_on_Asteroid_broke"))
 
 
 func create_explosion(size, location: Vector2):
-	var boom = explosion.instance()
+	var boom = explosion.instantiate()
 	boom.global_position = location
-	boom.boom(size)
 	add_child(boom)
+	boom.boom(size)
 
 
 func _physics_process(_delta):
@@ -79,13 +79,13 @@ func _physics_process(_delta):
 func _on_level_end():
 	level_ending = true
 	$UI.on_level_end()
-	yield(get_tree().create_timer(5.0), "timeout")
+	await get_tree().create_timer(5.0).timeout
 	$UI.on_level_start()
 	next_level()
 
 
 func _on_Asteroid_broke(size, position: Vector2, velocity: Vector2):
-	yield(get_tree(), "idle_frame")
+	await get_tree().process_frame
 	$UI.asteroid_broke(size)
 	create_explosion(size, position)
 	
@@ -97,24 +97,24 @@ func _on_Asteroid_broke(size, position: Vector2, velocity: Vector2):
 
 
 func _random_valid_vector2() -> Vector2:
-	var vector = Vector2(rand_range(64, Global.game_window_size.x - 64), rand_range(64, Global.game_window_size.y - 64))
+	var vector = Vector2(randf_range(64, Global.game_window_size.x - 64), randf_range(64, Global.game_window_size.y - 64))
 	while !respawning and (vector - $Player.transform.origin).length() < 512:
-		vector = Vector2(rand_range(64, Global.game_window_size.x - 64), rand_range(64, Global.game_window_size.y - 64))
+		vector = Vector2(randf_range(64, Global.game_window_size.x - 64), randf_range(64, Global.game_window_size.y - 64))
 	
 	return vector
 
 
 func _on_Player_died(position: Vector2, velocity: Vector2):
-	yield(get_tree(), "idle_frame")
+	await get_tree().process_frame
 	$UI.player_died()
-	var boom := player_explosion.instance()
+	var boom := player_explosion.instantiate()
 	respawning = true
 	boom.global_position = position
 	boom.linear_velocity = velocity / 2
 	$Music_Fade_in.stop()
 	$Music.stop()
 	add_child(boom)
-	yield(get_tree().create_timer(5.0), "timeout")
+	await get_tree().create_timer(5.0).timeout
 	$Music_Fade_in.play()
 	if $UI.player_lives_left >= 0:
 		spawn_player()

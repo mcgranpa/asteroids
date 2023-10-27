@@ -1,8 +1,8 @@
 extends Node2D
 
-export var score := 0
-export var player_lives_left := 3
-export var level := 0
+@export var score := 0
+@export var player_lives_left := 3
+@export var level := 0
 
 
 func _ready():
@@ -16,8 +16,8 @@ func _ready():
 	$Special_2.width = Global.asteroid_line_weight
 	$Special_1.default_color = Global.line_color
 	$Special_2.default_color = Global.line_color
-	$Score.add_color_override("font_color", Global.line_color)
-	$Game_Text.add_color_override("font_color", Global.line_color)
+	$Score.add_theme_color_override("font_color", Global.line_color)
+	$Game_Text.add_theme_color_override("font_color", Global.line_color)
 
 
 func asteroid_broke(size):

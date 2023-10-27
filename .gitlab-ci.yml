@@ -19,9 +19,10 @@ variables:
   image: barichello/godot-ci:$GODOT_VERSION
   script:
     - mkdir -v -p build/$BUILD_FOLDER
-    - cd $GAME_FOLDER/
-    - godot -v $BUILD_FLAGS --export "$BUILD_TARGET" ../build/$BUILD_FOLDER/$EXPORT_NAME_INTERNAL$BUILD_FILE_EXTENSION
-    - cp -R Mods/ ../build/$BUILD_FOLDER/Mods/
+    - mkdir -v -p .godot/editor
+    - mkdir -v -p .godot/imported
+    - echo godot -v --headless $EXPORT_MODE "$BUILD_TARGET" build/$BUILD_FOLDER/$EXPORT_NAME_INTERNAL$BUILD_FILE_EXTENSION
+    - godot -v --headless $EXPORT_MODE "$BUILD_TARGET" build/$BUILD_FOLDER/$EXPORT_NAME_INTERNAL$BUILD_FILE_EXTENSION
   artifacts:
     name: $EXPORT_NAME_INTERNAL
     paths:
@@ -32,144 +33,114 @@ variables:
   image: barichello/godot-ci:$GODOT_VERSION
   script:
     - mkdir -v -p build/$BUILD_FOLDER
-    - godot -v $BUILD_FLAGS --export "$BUILD_TARGET" build/$BUILD_FOLDER/$EXPORT_NAME_RELEASE$BUILD_FILE_EXTENSION
+    - mkdir -v -p .godot/editor
+    - mkdir -v -p .godot/imported
+    - echo godot -v --headless $EXPORT_MODE "$BUILD_TARGET" build/$BUILD_FOLDER/$EXPORT_NAME_RELEASE$BUILD_FILE_EXTENSION
+    - godot -v --headless $EXPORT_MODE "$BUILD_TARGET" build/$BUILD_FOLDER/$EXPORT_NAME_RELEASE$BUILD_FILE_EXTENSION
   artifacts:
     name: $EXPORT_NAME_RELEASE
     paths:
       - build/
     expire_in: 6 hour # We have a consolidated copy created in the final stage, just keep this while the pipeline might be running.
 
-.build-web-release: &build-web-release
+.build-web: &build-web
   image: barichello/godot-ci:$GODOT_VERSION
   script:
     - mkdir -v -p build/$BUILD_FOLDER
-    - godot -v $BUILD_FLAGS --export "$BUILD_TARGET" build/$BUILD_FOLDER/index.html
+    - mkdir -v -p .godot/editor
+    - mkdir -v -p .godot/imported
+    - echo godot -v --headless $EXPORT_MODE  "$BUILD_TARGET" build/$BUILD_FOLDER/index.html
+    - godot -v --headless $EXPORT_MODE  "$BUILD_TARGET" build/$BUILD_FOLDER/index.html
   artifacts:
     name: $EXPORT_NAME_RELEASE
     paths:
       - build/
     expire_in: 6 hour # We have a consolidated copy created in the final stage, just keep this while the pipeline might be running.
-
-# =+=+=+=+=+=+=+= BUILD SETTINGS =+=+=+=+=+=+=+=
-.linux_release: &linux_release
-  variables:
-    BUILD_FILE_EXTENSION: .x86_64
-    BUILD_TARGET: "Linux/X11"
-    BUILD_FOLDER: "linux-release"
-    BUILD_FLAGS: ""
-
-.linux_debug: &linux_debug
-  variables:
-    BUILD_FILE_EXTENSION: .x86_64
-    BUILD_TARGET: "Linux/X11"
-    BUILD_FOLDER: "linux-debug"
-    BUILD_FLAGS: "-d"
-
-.windows_release: &windows_release
-  variables:
-    BUILD_FILE_EXTENSION: .exe
-    BUILD_TARGET: "Windows Desktop"
-    BUILD_FOLDER: "windows-release"
-    BUILD_FLAGS: ""
-
-.windows_debug: &windows_debug
-  variables:
-    BUILD_FILE_EXTENSION: .exe
-    BUILD_TARGET: "Windows Desktop"
-    BUILD_FOLDER: "windows-debug"
-    BUILD_FLAGS: "-d"
-
-.mac_release: &mac_release
-  variables:
-    BUILD_FILE_EXTENSION: .zip
-    BUILD_TARGET: "Mac OSX"
-    BUILD_FOLDER: "mac-release"
-    BUILD_FLAGS: ""
-
-.mac_debug: &mac_debug
-  variables:
-    BUILD_FILE_EXTENSION: .zip
-    BUILD_TARGET: "Mac OSX"
-    BUILD_FOLDER: "mac-debug"
-    BUILD_FLAGS: "-d"
-
-.web_release: &web_release
-  variables:
-    BUILD_FILE_EXTENSION: index.html
-    BUILD_TARGET: "HTML5"
-    BUILD_FOLDER: "web-release"
-    BUILD_FLAGS: ""
-
-.web_debug: &web_debug
-  variables:
-    BUILD_FILE_EXTENSION: index.html
-    BUILD_TARGET: "HTML5"
-    BUILD_FOLDER: "web-debug"
-    BUILD_FLAGS: "-d"
-
-# =+=+=+=+=+=+=+= DEPLOY COMMON =+=+=+=+=+=+=+=
-.itch_deploy: &itch_deploy
-  image: barichello/godot-ci:$GODOT_VERSION
-  stage: deploy
-  script:
-    - butler push ./build/linux-release $GROUP_NAME/$GAME_NAME:linux
-    - butler push ./build/windows-release $GROUP_NAME/$GAME_NAME:windows
-    - butler push ./build/mac-release $GROUP_NAME/$GAME_NAME:mac
-    - butler push ./build/web-release $GROUP_NAME/$GAME_NAME:web
-
-# =+=+=+=+=+=+=+= DEPLOY SETTINGS =+=+=+=+=+=+=+=
-.needs_release: &needs_release
-  needs:
-    - build_release:linux-release
-    - build_release:windows-release
-    - build_release:mac-release
-    - build_release:web-release
 
 # ================================================================================================================
 #                                                           Jobs
 # ================================================================================================================
-# =+=+=+=+=+=+=+= BUILD JOBS - RELEASE =+=+=+=+=+=+=+=
-build_release:linux-release:
-  stage: build
-  <<: *linux_release
-  <<: *build-release
-
-build_release:windows-release:
-  stage: build
-  <<: *windows_release
-  <<: *build-release
-
-build_release:mac-release:
-  stage: build
-  <<: *mac_release
-  <<: *build-release
-
-build_release:web-release:
-  stage: build
-  <<: *web_release
-  <<: *build-web-release
-
 # =+=+=+=+=+=+=+= BUILD JOBS - DEBUG =+=+=+=+=+=+=+=
 build_internal:windows-debug:
   stage: build
-  <<: *windows_debug
+  variables:
+    BUILD_FILE_EXTENSION: .exe
+    BUILD_TARGET: "Windows"
+    BUILD_FOLDER: "windows-debug"
+    EXPORT_MODE: "--export-debug"
+  <<: *build-internal
+  except:
+    - main
+
+build_internal:mac-debug:
+  stage: build
+  variables:
+    BUILD_FILE_EXTENSION: .zip
+    BUILD_TARGET: "macOS"
+    BUILD_FOLDER: "mac-debug"
+    EXPORT_MODE: "--export-debug"
   <<: *build-internal
   except:
     - main
 
 build_internal:linux-debug:
   stage: build
-  <<: *linux_debug
+  variables:
+    BUILD_FILE_EXTENSION: .x86_64
+    BUILD_TARGET: "Linux"
+    BUILD_FOLDER: "linux-debug"
+    EXPORT_MODE: "--export-debug"
   <<: *build-internal
   except:
     - main
 
 build_internal:web-debug:
   stage: build
-  <<: *web_debug
-  <<: *build-web-release
+  variables:
+    BUILD_FILE_EXTENSION: index.html
+    BUILD_TARGET: "Web"
+    BUILD_FOLDER: "web-debug"
+    EXPORT_MODE: "--export-debug"
+  <<: *build-web
   except:
     - main
+
+# =+=+=+=+=+=+=+= BUILD JOBS - RELEASE =+=+=+=+=+=+=+=
+build_release:windows-release:
+  stage: build
+  variables:
+    BUILD_FILE_EXTENSION: .exe
+    BUILD_TARGET: "Windows"
+    BUILD_FOLDER: "windows-release"
+    EXPORT_MODE: "--export-release"
+  <<: *build-release
+
+build_release:mac-release:
+  stage: build
+  variables:
+    BUILD_FILE_EXTENSION: .zip
+    BUILD_TARGET: "macOS"
+    BUILD_FOLDER: "mac-release"
+    EXPORT_MODE: "--export-release"
+  <<: *build-release
+
+build_release:linux-release:
+  stage: build
+  variables:
+    BUILD_FILE_EXTENSION: .x86_64
+    BUILD_TARGET: "Linux"
+    BUILD_FOLDER: "linux-release"
+    EXPORT_MODE: "--export-release"
+  <<: *build-release
+
+build_release:web-release:
+  stage: build
+  variables:
+    BUILD_FILE_EXTENSION: index.html
+    BUILD_TARGET: "Web"
+    BUILD_FOLDER: "web-release"
+    EXPORT_MODE: "--export-release"
+  <<: *build-web
 
 # =+=+=+=+=+=+=+= PACK JOBS =+=+=+=+=+=+=+=
 # Contain all of the builds in a single artifact so we don't have to download all the things!
@@ -186,8 +157,18 @@ consolidateArtifacts:
 
 # =+=+=+=+=+=+=+= DEPLOY JOBS =+=+=+=+=+=+=+=
 itchio-deploy:
-  <<: *needs_release
-  <<: *itch_deploy
+  image: barichello/godot-ci:$GODOT_VERSION
+  stage: deploy
+  script:
+    - butler push ./build/linux-release $GROUP_NAME/$GAME_NAME:linux
+    - butler push ./build/windows-release $GROUP_NAME/$GAME_NAME:windows
+    - butler push ./build/mac-release $GROUP_NAME/$GAME_NAME:mac
+    - butler push ./build/web-release $GROUP_NAME/$GAME_NAME:web
+  needs:
+    - build_release:linux-release
+    - build_release:windows-release
+    - build_release:mac-release
+    - build_release:web-release
   only:
     - main
   when: manual
