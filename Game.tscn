@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://sgk5bayu5g18" path="res://Asteroids/Asteroid_L01.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Asteroids/Asteroid_M01.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://Asteroids/Asteroid_S01.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://rulep0scuxh0" path="res://Asteroids/Asteroid_S01.tscn" id="3"]
 [ext_resource type="AudioStream" uid="uid://wfs3eb1wseeo" path="res://Audio/music.wav" id="5"]
 [ext_resource type="Script" path="res://Game.gd" id="6"]
 [ext_resource type="FontFile" uid="uid://cllyj3eb58vdm" path="res://FSEX300.ttf" id="7"]
@@ -3556,12 +3556,14 @@ asteroids_small = [ExtResource("3")]
 script = ExtResource("9")
 
 [node name="Special_1" type="Line2D" parent="UI"]
-position = Vector2(86, 20)
+position = Vector2(152, 40)
+scale = Vector2(2, 2)
 points = PackedVector2Array(0, -12, 0, 12, 0, 0, 12, 0, -12, 0, 0, 0, 5, -5, -5, 5, 0, 0, 5, 5, -5, -5)
 width = 1.0
 
 [node name="Special_2" type="Line2D" parent="UI"]
-position = Vector2(116, 20)
+position = Vector2(208, 40)
+scale = Vector2(2, 2)
 points = PackedVector2Array(0, -12, 0, 12, 0, 0, 12, 0, -12, 0, 0, 0, 5, -5, -5, 5, 0, 0, 5, 5, -5, -5)
 width = 1.0
 
@@ -3591,31 +3593,28 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Ship_1" type="Line2D" parent="UI"]
-position = Vector2(16, 20)
+position = Vector2(26.0001, 42.0001)
 rotation = -1.5708
-scale = Vector2(0.5, 0.5)
 points = PackedVector2Array(-32, -16, -24, -14, -24, 14, -24, -14, 32, 0, -32, 16)
-width = 1.0
+width = 2.0
 begin_cap_mode = 1
 end_cap_mode = 1
 antialiased = true
 
 [node name="Ship_2" type="Line2D" parent="UI"]
-position = Vector2(36, 20)
+position = Vector2(66.0001, 42.0001)
 rotation = -1.5708
-scale = Vector2(0.5, 0.5)
 points = PackedVector2Array(-32, -16, -24, -14, -24.4746, 11.6083, -24, 14, -24, -14, 32, 0, -23.5827, 13.2434, -32, 16)
-width = 1.0
+width = 2.0
 begin_cap_mode = 1
 end_cap_mode = 1
 antialiased = true
 
 [node name="Ship_3" type="Line2D" parent="UI"]
-position = Vector2(56, 20)
+position = Vector2(106, 42.0001)
 rotation = -1.5708
-scale = Vector2(0.5, 0.5)
 points = PackedVector2Array(-32, -16, -24, -14, -24, 14, -24, -14, 32, 0, -32, 16)
-width = 1.0
+width = 2.0
 begin_cap_mode = 1
 end_cap_mode = 1
 antialiased = true
